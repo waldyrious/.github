@@ -1,0 +1,25 @@
+name: Acknowledge contributions
+description: >-
+  Thanks the authors of issues and pull requests that haven't had a reply from a maintainer
+  within the project's usual response time, and mentions the active maintainers (see GOVERNANCE.md).
+  It doesn't need a checkout of the repository.
+
+inputs:
+  token:
+    description: Token with permission to comment on issues and pull requests
+    default: ${{ github.token }}
+  ignore-accounts:
+    description: >-
+      Logins of services that comment from ordinary user accounts, separated by spaces,
+      to leave out of the active maintainers (most are recognized automatically)
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Thank contributors who are waiting for a reply
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        IGNORE_ACCOUNTS: ${{ inputs.ignore-accounts }}
+      run: '"$GITHUB_ACTION_PATH/acknowledge.sh"'

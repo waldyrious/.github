@@ -11,5 +11,11 @@ that each project can adapt to its needs.
 *   `GOVERNANCE.md`: how the projects are run.
     GitHub doesn't support it as a default file,
     so the default `CONTRIBUTING.md` links to it.
+*   `actions/`: [composite actions][composite] for the community automation described in `GOVERNANCE.md`:
+    * `acknowledge/` — welcome contributions that haven't had a reply from a maintainer
+
+    Each repository calls them from short workflow files,
+    so changes made here apply to all of them.
 
 [defaults]: https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file
+[composite]: https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action
