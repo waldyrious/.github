@@ -17,7 +17,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Thank contributors who are waiting for a reply
+    - name: Ensure contributions get a timely response
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
