@@ -177,7 +177,7 @@ for login in $candidates; do
     --title "Add @$display as a member" --body-file - <<EOF
 Hi @$display! 👋 Thank you for your contributions to this project. Having contributed to [$nontrivial_prs merged non-trivial pull requests]($server/$repo/commits?author=$display), and in accordance with the [governance guidelines]($governance_url#inviting-new-members), you are invited to become a member of the project, with write access to the repository.
 
-This pull request adds you to \`.github/settings.yml\`. Once it is merged, GitHub will send you an invitation. Membership reflects the work you're already doing and comes with no obligations: you're welcome to keep contributing in whatever way suits you.
+This pull request adds you to \`.github/settings.yml\`. If you'd like to join, please **approve this pull request** (under "Files changed" → "Review changes" → "Approve"). Once it's merged, GitHub will send you an invitation to accept. Membership is only a reflection of the work you're already doing, and comes with no obligations or expectations: you're welcome to keep contributing in whatever way suits you.
 
 If you'd rather not join, that's fine too — just say so and this pull request will be closed. Your contributions (past and future) will still be appreciated, and if at any point you change your mind, you are always welcome to request to join later.
 EOF

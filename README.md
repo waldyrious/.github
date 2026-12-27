@@ -14,6 +14,7 @@ that each project can adapt to its needs.
 *   `actions/`: [composite actions][composite] for the community automation described in `GOVERNANCE.md`:
     * `acknowledge/` — welcome contributions that haven't had a reply from a maintainer
     * `propose-members/` — propose promotion of regular contributors to project members
+    * `require-new-member-consent/` — ensure proposed members approve the PR that adds them
 
     Each repository calls them from short workflow files (see the template below),
     so changes made here apply to all of them.

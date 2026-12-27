@@ -1,0 +1,23 @@
+name: Require new member consent
+description: >-
+  Only passes if everyone that a PR adds to the `collaborators:` list in .github/settings.yml
+  has approved the pull request (see GOVERNANCE.md).
+  Run it on `pull_request` and `pull_request_review` events.
+  It doesn't need a checkout of the repository.
+
+inputs:
+  token:
+    description: Token with permission to read the repository's contents and pull requests
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Ensure PR approval by proposed members
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: '"$GITHUB_ACTION_PATH/require-new-member-consent.sh"'

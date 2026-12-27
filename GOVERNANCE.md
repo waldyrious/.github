@@ -83,8 +83,12 @@ defaulting to 3 while there are fewer than 3 members to learn from.
 
 Once a week, a workflow (`.github/workflows/propose-members.yml`) opens a pull request
 adding each contributor who qualified that week to `.github/settings.yml`.
-An owner reviews and merges it (`.github/CODEOWNERS` requires their approval),
-and the Settings app then sends the invitation.
+The contributor must accept by approving the pull request,
+and then an owner can merge it, triggering the Settings app to send out the invitation.
+The contributor's acceptance is a required check for the PR to be merged
+(enforced by `.github/workflows/require-new-member-consent.yml`),
+so that the invitation only gets sent out to someone ready to accept it
+(otherwise it could expire after the 7-day waiting period, leaving the list out of sync).
 Each person is proposed only once, and can decline in the pull request.
 
 Owners are added by the existing owners, usually from among the most active members.
