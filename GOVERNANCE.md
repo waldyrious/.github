@@ -75,7 +75,8 @@ whenever the file changes on the default branch.
 
 A contributor is invited to become a member
 after a few of their non-trivial pull requests (more than 10 changed lines in total) are merged.
-The number is the median that the current members had when they were added to `.github/settings.yml`,
+The number is the median that the current members had
+when they were added to `.github/settings.yml`,
 defaulting to 3 while there are fewer than 3 members to learn from.
 
 Once a week, a workflow (`.github/workflows/propose-members.yml`) opens a pull request
@@ -90,7 +91,9 @@ since admin access allows changing everything else, including these rules.
 
 ## If maintainers disappear
 
-Members keep their access, so they can continue reviewing and merging pull requests
-if the owners stop responding.
+Members keep their access indefinitely,
+so they can return to the project after a hiatus,
+and can continue reviewing and merging pull requests
+if the others become inactive.
 For changes that need an owner, anyone can open an issue proposing a successor,
 and the project's open source license always allows forking it.
