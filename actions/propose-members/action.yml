@@ -1,0 +1,23 @@
+name: Propose new members
+description: >-
+  Opens a pull request adding each contributor who reached the membership threshold
+  to the `collaborators:` list in .github/settings.yml (see GOVERNANCE.md).
+  Run it after checking out the repository with its full history (`fetch-depth: 0`).
+
+inputs:
+  token:
+    description: Token with permission to push branches and open pull requests
+    default: ${{ github.token }}
+  governance-url:
+    description: GOVERNANCE.md to link to, for repositories that don't have their own
+    default: https://github.com/waldyrious/.github/blob/main/GOVERNANCE.md
+
+runs:
+  using: composite
+  steps:
+    - name: Open pull requests for contributors who qualify
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        GOVERNANCE_URL: ${{ inputs.governance-url }}
+      run: '"$GITHUB_ACTION_PATH/propose-members.sh"'

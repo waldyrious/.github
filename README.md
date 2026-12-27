@@ -13,6 +13,7 @@ that each project can adapt to its needs.
     so the default `CONTRIBUTING.md` links to it.
 *   `actions/`: [composite actions][composite] for the community automation described in `GOVERNANCE.md`:
     * `acknowledge/` — welcome contributions that haven't had a reply from a maintainer
+    * `propose-members/` — propose promotion of regular contributors to project members
 
     Each repository calls them from short workflow files,
     so changes made here apply to all of them.
