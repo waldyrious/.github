@@ -17,6 +17,9 @@ that each project can adapt to its needs.
 
     Each repository calls them from short workflow files,
     so changes made here apply to all of them.
+*   `renovate-preset.json5`: shared [Renovate][renovate] configuration,
+    which repositories extend in their own `.renovaterc.json5`.
 
 [defaults]: https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file
 [composite]: https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action
+[renovate]: https://docs.renovatebot.com
