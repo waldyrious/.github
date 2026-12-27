@@ -18,6 +18,12 @@
     // Open update PRs only once a month (on the first day, before 4 AM UTC), to reduce noise:
     // https://docs.renovatebot.com/presets-schedule/#schedulemonthly
     "schedule:monthly",
+
+    // Don't open a "Dependency Dashboard" issue in every repository, which `config:recommended` enables.
+    // The update PRs themselves are enough for repositories of this size.
+    // This must come after `config:recommended`, since later presets override earlier ones:
+    // https://docs.renovatebot.com/presets-default/#disabledependencydashboard
+    ":disableDependencyDashboard",
   ],
 
   // Always rebase PRs, rather than just if there are git conflicts,
