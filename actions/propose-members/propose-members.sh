@@ -8,8 +8,9 @@
 # Note that the app also *removes* any collaborator who is not listed there,
 # so this script only ever adds entries to that list as a precaution.
 #
-# A contributor qualifies after a number of (merged) non-trivial pull requests
-# meaning ones that change more than 10 lines in total (counting added and removed lines).
+# A contributor qualifies after contributing to a number of (merged) pull requests
+# with commits that change more than 10 lines in total (counting added and removed lines),
+# regardless of who opened the pull requests (to account for co-authorship).
 # The number of PRs is calculated as the median that the current members had
 # when they were added to settings.yml (determined via its git history),
 # so that it follows the project's own past practice.
@@ -60,14 +61,41 @@ for path in GOVERNANCE.md .github/GOVERNANCE.md docs/GOVERNANCE.md; do
   fi
 done
 
-# All merged pull requests that aren't trivial, by authors that aren't bots.
+# One entry for each merged pull request and each person whose commits in it
+# change more than $min_lines lines in total, i.e. who made a non-trivial contribution to it.
+# Credit goes to the commits' authors rather than to whoever opened the pull request,
+# since maintainers may open pull requests with commits written by others
+# (e.g. when recreating an abandoned PR, or splitting a large PR into smaller ones).
+# Co-authors (from `Co-authored-by:` trailers) get the same credit as the commit's author.
+# Authors whose email isn't linked to a GitHub account can't be credited, and are left out.
+query='
+query($owner: String!, $name: String!, $endCursor: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(states: MERGED, first: 50, after: $endCursor) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        mergedAt
+        commits(first: 100) {
+          nodes { commit { additions deletions authors(first: 10) { nodes { user { login } } } } }
+        }
+      }
+    }
+  }
+}'
 prs=$(
-  gh pr list --repo "$repo" --state merged --limit 1000 \
-    --json author,additions,deletions,mergedAt |
-    jq --argjson min "$min_lines" '[ .[]
-      | select((.author.is_bot // false) | not)
-      | select(.additions + .deletions > $min)
-      | {mergedAt, login: (.author.login | ascii_downcase)} ]'
+  gh api graphql --paginate -f query="$query" -f owner="$owner" -f name="${repo#*/}" \
+    --jq '.data.repository.pullRequests.nodes[]' |
+    jq -s --argjson min "$min_lines" '[ .[]
+      | .mergedAt as $mergedAt
+      | [ .commits.nodes[].commit
+          | (.additions + .deletions) as $lines
+          | .authors.nodes[]
+          | select(.user != null)
+          | {login: (.user.login | ascii_downcase), lines: $lines} ]
+      | group_by(.login)[]
+      | select((map(.lines) | add) > $min)
+      | select(.[0].login | endswith("[bot]") | not)
+      | {mergedAt: $mergedAt, login: .[0].login} ]'
 )
 
 # For each current member, the number of such pull requests they had when they
@@ -107,15 +135,20 @@ for login in $candidates; do
     continue
   fi
 
+  # The login with its original capitalization, skipping accounts that aren't ordinary users.
+  # (GitHub credits commits by some apps to special accounts, e.g. `Copilot` for its coding agent.)
+  if ! display=$(gh api "users/$login" --jq 'select(.type == "User") | .login' 2>/dev/null) ||
+    [ -z "$display" ]; then
+    echo "$login: not an ordinary user account, skipping" >&2
+    continue
+  fi
+
   # Skip people who already have write access in some other way (e.g. through an organization team).
-  permission=$(gh api "repos/$repo/collaborators/$login/permission" --jq '.permission' 2>/dev/null || echo none)
+  permission=$(gh api "repos/$repo/collaborators/$login/permission" --jq '.permission' 2>/dev/null || true)
   if [ "$permission" = admin ] || [ "$permission" = write ] || [ "$permission" = maintain ]; then
     echo "$login: already has $permission access, skipping" >&2
     continue
   fi
-
-  # The login with its original capitalization.
-  display=$(gh api "users/$login" --jq '.login')
 
   if $dry_run; then
     echo "Would propose @$display ($nontrivial_prs non-trivial pull requests merged)"
@@ -142,7 +175,7 @@ for login in $candidates; do
 
   gh pr create --repo "$repo" --base "$default_branch" --head "$branch" \
     --title "Add @$display as a member" --body-file - <<EOF
-Hi @$display! 👋 Thank you for your contributions to this project. Having reached [$nontrivial_prs non-trivial pull requests](https://github.com/$repo/pulls?q=is%3Apr+author%3A$display+is%3Amerged) merged, and in accordance with the [governance guidelines]($governance_url#inviting-new-members), you are invited to become a member of the project, with write access to the repository.
+Hi @$display! 👋 Thank you for your contributions to this project. Having contributed to [$nontrivial_prs merged non-trivial pull requests]($server/$repo/commits?author=$display), and in accordance with the [governance guidelines]($governance_url#inviting-new-members), you are invited to become a member of the project, with write access to the repository.
 
 This pull request adds you to \`.github/settings.yml\`. Once it is merged, GitHub will send you an invitation. Membership reflects the work you're already doing and comes with no obligations: you're welcome to keep contributing in whatever way suits you.
 

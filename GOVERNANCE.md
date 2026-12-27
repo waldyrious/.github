@@ -74,7 +74,9 @@ which the [Repository Settings app](https://github.com/apps/settings) applies to
 whenever the file changes on the default branch.
 
 A contributor is invited to become a member
-after a few of their non-trivial pull requests (more than 10 changed lines in total) are merged.
+after their commits have been merged in a few pull requests,
+counting those where their commits change more than 10 lines in total,
+regardless of who opened the PRs (to account for co-authorship).
 The number is the median that the current members had
 when they were added to `.github/settings.yml`,
 defaulting to 3 while there are fewer than 3 members to learn from.
